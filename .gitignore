@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Large data files
+data/dataset.csv
+data/trec_dataset.csv
+data/sample_dataset.csv
+data/*.tsv
+data/*.gz
+data/*.tar
+
+# Keep qrels (small, ~200 KB)
+!data/qrels.txt
+
+# Results (generated artefacts)
+results/
+
+# OS
+.DS_Store
