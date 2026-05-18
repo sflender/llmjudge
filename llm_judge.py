@@ -149,15 +149,18 @@ Respond with a single digit (0, 1, 2, or 3) and nothing else."""
         if match:
             return int(match.group(1))
         
-        # Try to find the score in common patterns
-        if 'highly relevant' in response_text.lower() or 'score: 3' in response_text.lower():
+        # Try to find the score in common patterns — order matters: check more specific
+        # phrases before the generic "relevant" substring to avoid false matches
+        # (e.g. "irrelevant" and "not relevant" both contain "relevant").
+        text_lower = response_text.lower()
+        if 'highly relevant' in text_lower or 'score: 3' in text_lower:
             return 3
-        elif 'relevant' in response_text.lower() or 'score: 2' in response_text.lower():
-            return 2
-        elif 'somewhat' in response_text.lower() or 'minimal' in response_text.lower() or 'score: 1' in response_text.lower():
-            return 1
-        elif 'not relevant' in response_text.lower() or 'irrelevant' in response_text.lower() or 'score: 0' in response_text.lower():
+        elif 'not relevant' in text_lower or 'irrelevant' in text_lower or 'score: 0' in text_lower:
             return 0
+        elif 'somewhat' in text_lower or 'minimal' in text_lower or 'score: 1' in text_lower:
+            return 1
+        elif 'relevant' in text_lower or 'score: 2' in text_lower:
+            return 2
         
         return None
     

@@ -221,6 +221,19 @@ class KappaEvaluator:
         if 'error' in metrics:
             return f"Error: {metrics['error']}"
         
+        # _analyze_disagreements returns {"perfect_agreement": True} when the
+        # confusion matrix diagonal is the entire matrix, so guard both paths.
+        disagree = metrics['disagreement_analysis']
+        if disagree.get('perfect_agreement'):
+            disagree_lines = ["  Perfect agreement — no disagreements."]
+        else:
+            disagree_lines = [
+                f"  Total disagreements: {disagree['total_disagreements']} ({disagree['disagreement_rate']:.1%})",
+                f"  Over-estimation (LLM rates too high): {disagree['over_estimation_rate']:.1%}",
+                f"  Under-estimation (LLM rates too low): {disagree['under_estimation_rate']:.1%}",
+                f"  Adjacent disagreements (±1 level): {disagree['adjacent_disagreement_rate']:.1%}",
+            ]
+
         # Generate report text
         report_lines = [
             "=" * 60,
@@ -235,10 +248,7 @@ class KappaEvaluator:
             f"  Cohen's Kappa (quadratic weighted): {metrics['kappa_quadratic_weighted']:.3f} ({self.interpret_kappa(metrics['kappa_quadratic_weighted'])})",
             "",
             "DISAGREEMENT ANALYSIS:",
-            f"  Total disagreements: {metrics['disagreement_analysis']['total_disagreements']} ({metrics['disagreement_analysis']['disagreement_rate']:.1%})",
-            f"  Over-estimation (LLM rates too high): {metrics['disagreement_analysis']['over_estimation_rate']:.1%}",
-            f"  Under-estimation (LLM rates too low): {metrics['disagreement_analysis']['under_estimation_rate']:.1%}",
-            f"  Adjacent disagreements (±1 level): {metrics['disagreement_analysis']['adjacent_disagreement_rate']:.1%}",
+            *disagree_lines,
             "",
             "PER-CLASS PERFORMANCE:",
         ]

@@ -86,24 +86,28 @@ class LLMJudgePipeline:
         sample_size = min(self.config['sample_size'], len(df))
         
         if sample_size < len(df):
-            # Stratified sampling to ensure we have examples from each relevance level
+            # Stratified sampling to ensure we have examples from each relevance level.
+            # Using explicit pd.concat to stay compatible with pandas 3.x, which no
+            # longer passes the groupby key column into the apply callback by default.
             try:
-                df_sampled = df.groupby('relevance', group_keys=False).apply(
-                    lambda x: x.sample(min(len(x), sample_size // 4 + 1), random_state=42)
-                ).reset_index(drop=True)
-                
+                df_sampled = pd.concat([
+                    group.sample(min(len(group), sample_size // 4 + 1), random_state=42)
+                    for _, group in df.groupby('relevance')
+                ]).reset_index(drop=True)
+
                 # If we still have too many, take random sample
                 if len(df_sampled) > sample_size:
                     df_sampled = df_sampled.sample(sample_size, random_state=42).reset_index(drop=True)
-                    
+
             except Exception:
                 # Fallback to simple random sampling
                 df_sampled = df.sample(sample_size, random_state=42).reset_index(drop=True)
         else:
             df_sampled = df.copy()
-        
+
         print(f"✓ Prepared sample with {len(df_sampled)} examples")
-        print(f"  - Sample relevance distribution: {dict(df_sampled['relevance'].value_counts().sort_index())}")
+        if 'relevance' in df_sampled.columns:
+            print(f"  - Sample relevance distribution: {dict(df_sampled['relevance'].value_counts().sort_index())}")
         
         return df_sampled
     
